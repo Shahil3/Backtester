@@ -1,5 +1,6 @@
 #include "backtester/data_handler/base.hpp"
 #include "backtester/core/market_event.hpp"
+#include "backtester/strategy/moving_average.hpp"
 
 #include <queue>
 #include <memory>
@@ -10,6 +11,7 @@ int main(){
     backtester::DataHandler handler(csv_filepath);
 
     std::queue<std::unique_ptr<backtester::Event>> eventQueue;
+    backtester::MAStrategy strategy(2);
 
     while (handler.hasNext()) {
         // 1. Ask the data handler to push the next bar as an event
@@ -25,6 +27,12 @@ int main(){
                     auto* marketEvent = static_cast<backtester::MarketEvent*>(event.get());
                     std::cout << "Processed bar for: " << marketEvent->bar.date
                               << " | Close: " << marketEvent->bar.close << "\n";
+                    
+                    strategy.onMarketEvent(*marketEvent, eventQueue);
+                    break;
+                }
+                case backtester::EventType::SIGNAL: {
+                    std::cout << "Buying Symbol" << std::endl;
                     break;
                 }
                 default:

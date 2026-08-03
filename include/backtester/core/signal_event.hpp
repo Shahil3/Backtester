@@ -1,5 +1,5 @@
 // ***************************
-// File   : signal_events.hpp
+// File   : signal_event.hpp
 // Author : Shahil Sharma
 // ***************************
 

@@ -1,5 +1,5 @@
 // ***************************
-// File   : market_events.hpp
+// File   : market_event.hpp
 // Author : Shahil Sharma
 // ***************************
 
