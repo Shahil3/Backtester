@@ -1,6 +1,8 @@
 #include "backtester/data_handler/base.hpp"
 #include "backtester/core/market_event.hpp"
 #include "backtester/strategy/moving_average.hpp"
+#include "backtester/core/order_event.hpp"
+#include "backtester/portfolio/portfolio.hpp"
 
 #include <queue>
 #include <memory>
@@ -9,6 +11,7 @@
 int main(){
     std::string csv_filepath = "data/raw/AAPL.csv";
     backtester::DataHandler handler(csv_filepath);
+    backtester::Portfolio portfolio(1000);
 
     std::queue<std::unique_ptr<backtester::Event>> eventQueue;
     backtester::MAStrategy strategy(2);
@@ -25,18 +28,23 @@ int main(){
             switch (event->getType()) {
                 case backtester::EventType::MARKET: {
                     auto* marketEvent = static_cast<backtester::MarketEvent*>(event.get());
-                    std::cout << "Processed bar for: " << marketEvent->bar.date
-                              << " | Close: " << marketEvent->bar.close << "\n";
-                    
                     strategy.onMarketEvent(*marketEvent, eventQueue);
                     break;
                 }
                 case backtester::EventType::SIGNAL: {
-                    std::cout << "Buying Symbol" << std::endl;
+                    auto* signalEvent = static_cast<backtester::SignalEvent*>(event.get());
+                    portfolio.onSignalEvent(*signalEvent, eventQueue);
+                    std::cout << "Signal -> Order generated for " << signalEvent->symbol << "\n";
+                    break;
+                }
+                case backtester::EventType::ORDER: {
+                    auto* orderEvent = static_cast<backtester::OrderEvent*>(event.get());
+                    std::cout << "Order placed: " << (orderEvent->side == backtester::Side::BUY ? "BUY " : "SELL ")
+                               << orderEvent->quantity << " " << orderEvent->symbol << "\n";
                     break;
                 }
                 default:
-                    break; // SIGNAL, ORDER, FILL not used yet
+                    break;
             }
         }
     }
